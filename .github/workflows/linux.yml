@@ -61,6 +61,8 @@ jobs:
 
       - name: Configure compiler cache
         run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ccache
           echo "/usr/lib/ccache" >> "$GITHUB_PATH"
           ccache --max-size 1G
           ccache --zero-stats
@@ -152,6 +154,8 @@ jobs:
 
       - name: Configure compiler cache
         run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ccache
           echo "/usr/lib/ccache" >> "$GITHUB_PATH"
           ccache --max-size 1G
           ccache --zero-stats
@@ -236,6 +240,8 @@ jobs:
 
       - name: Configure compiler cache
         run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ccache
           echo "/usr/lib/ccache" >> "$GITHUB_PATH"
           ccache --max-size 1G
           ccache --zero-stats
