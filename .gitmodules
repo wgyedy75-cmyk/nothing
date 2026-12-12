@@ -1,0 +1,26 @@
+[submodule "freezeFS"]
+	path = freezeFS
+	url = https://github.com/MicroPythonOS/freezeFS
+[submodule "secp256k1-embedded-ecdh"]
+	path = secp256k1-embedded-ecdh
+	url = https://github.com/MicroPythonOS/secp256k1-embedded-ecdh
+	branch = micropython_1.25.0
+[submodule "lvgl_micropython"]
+	path = lvgl_micropython
+	url = https://github.com/wgyedy75-cmyk/new.git
+[submodule "micropython-camera-API"]
+	path = micropython-camera-API
+	#url = https://github.com/cnadler86/micropython-camera-API
+	url = https://github.com/MicroPythonOS/micropython-camera-API
+[submodule "micropython-nostr"]
+	path = micropython-nostr
+	url = https://github.com/MicroPythonOS/micropython-nostr
+[submodule "esp32-component-rvswd"]
+	path = esp32-component-rvswd
+	url = https://github.com/Fri3dCamp/esp32-component-rvswd.git
+[submodule "third_party/littlefs2e"]
+	path = third_party/littlefs2e
+	url = https://github.com/MicroPythonOS/littlefs_with_extents_and_defrag
+[submodule "third_party/mklittlefs"]
+	path = third_party/mklittlefs
+	url = https://github.com/MicroPythonOS/mklittlefs_with_extents

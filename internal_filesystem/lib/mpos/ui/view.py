@@ -1,0 +1,220 @@
+import logging
+import lvgl as lv
+import sys
+
+from .font_manager import FontManager
+from .input_manager import InputManager
+from .topmenu import open_bar, close_drawer
+
+logger = logging.getLogger(__name__)
+
+screen_stack = []
+
+# Screen that outlived its activity because it was still on the display when
+# the activity was removed. It cannot be deleted right away, so the next
+# screen load frees it through LVGL's auto_del.
+_orphan_screen = None
+
+
+def close_top_layer_msgboxes():
+    top = lv.layer_top()
+    if not top:
+        return
+    i = 0
+    while i < top.get_child_count_by_type(lv.msgbox_backdrop_class):
+        child = top.get_child_by_type(i, lv.msgbox_backdrop_class)
+        msgbox = child.get_child_by_type(0, lv.msgbox_class)
+        if msgbox:
+            msgbox.close()
+        i += 1
+
+def _apply_system_gestures():
+    from . import gesture_navigation
+    activity = screen_stack[-1][0] if screen_stack else None
+    gesture_navigation.set_system_gestures_enabled(
+        True if activity is None
+        else getattr(activity, "system_gestures_enabled", True))
+
+def setContentView(new_activity, new_screen):
+    global screen_stack, _orphan_screen
+    if screen_stack:
+        current_activity, current_screen, current_focusgroup, _ = screen_stack[-1]
+        try:
+            current_activity.onPause(current_screen)
+        except Exception as e:
+            logger.error("onPause caught exception:")
+            sys.print_exception(e)
+        try:
+            current_activity.onStop(current_screen)
+        except Exception as e:
+            logger.error("onStop caught exception:")
+            sys.print_exception(e)
+
+    close_top_layer_msgboxes()
+
+    screen_stack.append((new_activity, new_screen, lv.group_create(), None))
+
+    if new_activity:
+        try:
+            new_activity.onStart(new_screen)
+        except Exception as e:
+            logger.error("onStart caught exception:")
+            sys.print_exception(e)
+            from mpos.ui.errordialog import show_app_error_dialog
+            show_app_error_dialog(
+                new_activity.appFullName, e, is_lifecycle=True
+            )
+    # An orphaned screen has no activity left to own it, so let the load
+    # animation delete it once it is off the display.
+    auto_del = _orphan_screen is not None and _orphan_screen == lv.screen_active()
+    _orphan_screen = None
+    # Most activities slide in. One that paints its own start-up sets this to
+    # 0: a zero-duration load activates the screen at once, so a progress
+    # repaint during a blocking start lands on it instead of the old screen.
+    transition_ms = getattr(new_activity, "screen_transition_ms", 500)
+    if transition_ms:
+        lv.screen_load_anim(
+            new_screen, lv.SCREEN_LOAD_ANIM.OVER_LEFT, transition_ms, 0, auto_del)
+    else:
+        lv.screen_load_anim(
+            new_screen, lv.SCREEN_LOAD_ANIM.NONE, 0, 0, auto_del)
+    if new_activity:
+        try:
+            new_activity.onResume(new_screen)
+        except Exception as e:
+            logger.error("onResume caught exception:")
+            sys.print_exception(e)
+            from mpos.ui.errordialog import show_app_error_dialog
+            show_app_error_dialog(
+                new_activity.appFullName, e, is_lifecycle=True
+            )
+    _apply_system_gestures()
+
+def remove_and_stop_all_activities():
+    global screen_stack
+    while len(screen_stack):
+        remove_and_stop_current_activity()
+    # Every app is gone. Drop the cached TTF fonts.
+    FontManager._clear_cache()
+
+def remove_and_stop_current_activity():
+    global _orphan_screen
+    current_activity, current_screen, current_focusgroup, _ = screen_stack.pop()
+    if current_activity:
+        try:
+            current_activity.onPause(current_screen)
+        except Exception as e:
+            logger.error("onPause caught exception:")
+            sys.print_exception(e)
+        try:
+            current_activity.onStop(current_screen)
+        except Exception as e:
+            logger.error("onStop caught exception:")
+            sys.print_exception(e)
+        try:
+            current_activity.onDestroy(current_screen)
+        except Exception as e:
+            logger.error("onDestroy caught exception:")
+            sys.print_exception(e)
+        if current_screen:
+            current_screen.clean()
+
+    # Detach every widget of the current activity from the shared default
+    # focus group. These widgets are still alive (screen is not deleted yet),
+    # so remove_all_objs() safely clears the group without dereferencing
+    # dangling pointers. Without this, the shared default group accumulates
+    # references across activities and its entries turn into use-after-free
+    # segfaults when a downstream LVGL operation iterates them.
+    default_group = lv.group_get_default()
+    if default_group:
+        default_group.remove_all_objs()
+
+    # LVGL holds every group in a global list, so the focus group that
+    # setContentView() created for this activity needs an explicit delete().
+    if current_focusgroup:
+        current_focusgroup.delete()
+
+    # clean() empties a screen but keeps the screen object itself. Delete it,
+    # unless LVGL still points at it (shown, animating, or queued to load) —
+    # deleting those would leave a dangling pointer, so hand such a screen to
+    # the auto_del of the next screen load instead.
+    if current_screen:
+        display = lv.display_get_default()
+        if display and current_screen in (
+            display.get_screen_active(),
+            display.get_screen_prev(),
+            display.get_screen_loading(),
+        ):
+            _orphan_screen = current_screen
+        else:
+            current_screen.delete()
+
+    _apply_system_gestures()
+
+def finish_current_activity():
+    """Remove the current activity and resume the one below it.
+
+    This is the direct "finish" path; it does not ask onBackPressed().
+    """
+    global screen_stack, _orphan_screen
+
+    if len(screen_stack) <= 1:
+        logger.warning("Can't finish — stack empty")
+        return False
+
+    close_top_layer_msgboxes()
+
+    remove_and_stop_current_activity()
+
+    # Load previous
+    prev_activity, prev_screen, prev_focusgroup, prev_focused = screen_stack[-1]
+    if __debug__: logger.debug("finish_current_activity got %s, %s, %s, %s", prev_activity, prev_screen, prev_focusgroup, prev_focused)
+    # auto_del below deletes the screen just popped, so it is no longer orphaned.
+    _orphan_screen = None
+    lv.screen_load_anim(prev_screen, lv.SCREEN_LOAD_ANIM.OVER_RIGHT, 500, 0, True)
+
+    default_group = lv.group_get_default()
+    if default_group:
+        from .focus import move_focusgroup_objects
+        move_focusgroup_objects(prev_focusgroup, default_group)
+        if prev_focused is not None:
+            try:
+                lv.group_focus_obj(prev_focused)
+            except lv.LvReferenceError:
+                pass
+
+    if prev_activity:
+        prev_activity.onResume(prev_screen)
+
+    if len(screen_stack) == 1:
+        open_bar()
+        # Only the launcher is left. Drop the app fonts from the cache, so
+        # the GC can reclaim them. A font that app code still holds stays
+        # alive until that code is gone too.
+        FontManager._clear_cache()
+
+    return True
+
+
+def back_screen():
+    global screen_stack
+    if InputManager.is_back_screen_disabled():
+        cb = InputManager._back_screen_cb
+        if cb:
+            cb()
+        return False
+
+    from . import topmenu
+    if topmenu.drawer_open:
+        close_drawer()
+        return True
+
+    if len(screen_stack) <= 1:
+        logger.info("Can't go back — stack empty")
+        return False
+
+    current_activity, current_screen, _, _ = screen_stack[-1]
+    if current_activity and current_activity.onBackPressed(current_screen):
+        return True
+
+    return finish_current_activity()

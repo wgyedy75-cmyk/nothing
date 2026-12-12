@@ -1,0 +1,91 @@
+# Apps preinstalled into the device filesystem image and the web bundle.
+#
+# One app per line:
+#   repo     <fullname> [target=device|web]
+#   badgehub <fullname> [version=<v>] [sha256=<hex>] [target=device|web]
+#
+# "repo" apps come from internal_filesystem/apps/<fullname> in this checkout.
+# "badgehub" apps are downloaded from badgehub.eu (the same channel the
+# AppStore uses). Without version=/sha256= the latest published version is
+# used, so a release image always ships the newest BadgeHub build.
+#
+# target= stages the app only for that target; without it the app ships in
+# both the device image and the browser bundle.
+#
+# This list intentionally ships every app in internal_filesystem/apps/ that
+# can run standalone from this filesystem (as of the entries below, ~944 KiB
+# of source, meaningfully less once precompiled to .mpy). Excluded on purpose:
+# apps whose MANIFEST.JSON short_description flags them as developer test
+# apps (errortest*), and launchers/apps tied to a native core shipped via a
+# dedicated app partition instead of this filesystem (doom_launcher,
+# duke_launcher, duke3d, retrocore_launcher — see the NOTE further down).
+# Every entry still costs flash space in the 7 MB badge filesystem, so if
+# flash runs tight, trim here first.
+
+# Utilities and demos
+repo com.micropythonos.imageview
+repo com.micropythonos.media_player
+repo com.micropythonos.texteditor
+repo com.micropythonos.sorter
+repo com.micropythonos.confetti
+repo com.micropythonos.soundrecorder
+repo com.micropythonos.showbattery
+
+# Games
+repo com.micropythonos.connect4
+repo com.micropythonos.memory
+repo com.micropythonos.lights_out
+repo com.micropythonos.breakout
+repo com.micropythonos.space_invaders
+repo cz.ucw.pavel.columns
+repo cz.ucw.pavel.floodit
+# Doom's engine is a native core and its WAD is 800 KB; the browser bundle
+# cannot run the core, so it only ships on devices.
+repo com.micropythonos.doom target=device
+# NOTE: doom_launcher, duke_launcher and retrocore_launcher are intentionally
+# NOT listed here. They launch native cores from dedicated app partitions
+# (ota_2/ota_3 in partitions/esp32s3_16mb_badge.csv, see c_mpos/duke3d and
+# MANIFEST.JSON's "native" key for duke3d), not from the preloaded apps/
+# filesystem — adding them here without also building and flashing the
+# matching native core partition would just add a launcher that errors out
+# when opened. com.micropythonos.duke3d itself is excluded for the same
+# reason (its esp32s3.xip ships via the app partition, not this filesystem).
+
+# Communication / connectivity
+repo com_micropythonos_nostr
+repo com.micropythonos.espnow_chat
+repo com.micropythonos.lora_chat
+repo com.micropythonos.scan_bluetooth
+
+# Hardware / sensor demos (apps already check at runtime whether the board
+# has the sensor they need, e.g. via SensorManager.is_available() — they are
+# harmless to ship on boards without the matching hardware)
+repo com.micropythonos.imu
+repo com.micropythonos.ir_remote
+repo com.micropythonos.time_of_flight
+repo com.micropythonos.framecoreprobe
+repo com.micropythonos.showfonts
+repo cz.ucw.pavel.compass
+repo cz.ucw.pavel.gyro
+repo cz.ucw.pavel.cellular
+
+# Utilities and demos (continued)
+repo com.micropythonos.bleep
+repo com.micropythonos.camera
+repo com.micropythonos.dj_addon
+repo com.micropythonos.draw
+repo com.micropythonos.musicplayer
+repo com.micropythonos.repl_shell
+repo com.micropythonos.helloworld
+repo cz.ucw.pavel.calendar
+repo cz.ucw.pavel.navstar
+repo cz.ucw.pavel.weather
+
+# NOTE: com.micropythonos.errortest, errortest_delayed and errortest_resume
+# are intentionally NOT listed — their MANIFEST.JSON short_description is
+# literally "Test app with intentional error(s)"; they exist for developers
+# to test the OS's crash/error handling, not for end users.
+
+# Apps published on BadgeHub (not in this repository)
+badgehub com.lightningpiggy.displaywallet
+badgehub com.quasikili.quasibird
