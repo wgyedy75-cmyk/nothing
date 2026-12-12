@@ -238,10 +238,10 @@ jobs:
           restore-keys: |
             ccache-v1-${{ runner.os }}-${{ runner.arch }}-linux-unix-
 
-      - name: Configure compiler cache
+      - name: Install V4L2 linker library and configure compiler cache
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y ccache
+          sudo apt-get install -y ccache libv4l-dev
           echo "/usr/lib/ccache" >> "$GITHUB_PATH"
           ccache --max-size 1G
           ccache --zero-stats
