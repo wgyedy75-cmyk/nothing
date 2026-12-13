@@ -407,9 +407,20 @@ class AppManager:
     @classmethod
     def get_launcher(cls):
         print("AppManager.get_launcher: entered")
+        print("AppManager.get_launcher: after entry print")
+        print("AppManager.get_launcher: before first logger.warning")
         logger.warning("AppManager.get_launcher: before get_app_list()")
-        apps = cls.get_app_list()
-        logger.warning("AppManager.get_launcher: after get_app_list() (%d apps)", len(apps))
+        print("AppManager.get_launcher: after first logger.warning")
+        print("AppManager.get_launcher: before resolving cls.get_app_list")
+        get_app_list = cls.get_app_list
+        print("AppManager.get_launcher: after resolving cls.get_app_list")
+        print("AppManager.get_launcher: before calling get_app_list")
+        apps = get_app_list()
+        print("AppManager.get_launcher: after calling get_app_list")
+        print("AppManager.get_launcher: before len(apps)")
+        app_count = len(apps)
+        print("AppManager.get_launcher: after len(apps)")
+        logger.warning("AppManager.get_launcher: after get_app_list() (%d apps)", app_count)
         logger.warning("AppManager.get_launcher: before scanning app list")
         for app_index, app in enumerate(apps):
             logger.warning(
