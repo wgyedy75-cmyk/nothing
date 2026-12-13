@@ -84,6 +84,7 @@ try:
                                        addr=display_addr)
     logger.warning("esp32s3_ssd1306_i2c.py: after SSD1306_I2C() constructor")
     disp = display.disp_drv  # == lv.display_get_default(), main.py se tu nhan dien qua day
+    logger.warning("esp32s3_ssd1306_i2c.py: after disp = display.disp_drv")
 
     if __debug__: logger.debug("esp32s3_ssd1306_i2c.py: SSD1306 OK (%dx%d, addr=0x%02X)",
                                 OLED_WIDTH, OLED_HEIGHT, display_addr)
