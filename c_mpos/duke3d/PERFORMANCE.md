@@ -118,7 +118,7 @@ for a hot stack, but the engine's arena is already PSRAM and a playable game
 beats one that cannot start.
 
 The measured OS baseline used 24 KiB; the current build sets the main task to
-32 KiB for additional margin. A Duke-class engine uses a separate 48 KiB task,
+48 KiB for additional margin. A Duke-class engine uses a separate 48 KiB task,
 from internal RAM when
 the board has a block that size and from PSRAM when it does not.
 

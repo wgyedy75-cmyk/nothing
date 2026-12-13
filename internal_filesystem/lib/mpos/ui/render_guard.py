@@ -59,7 +59,7 @@ When it triggers
 Only when sys.platform == "esp32". MicroPython's esp32 port reports that on
 every chip it supports, so the guard is active in all MicroPythonOS ESP32
 builds: ESP32, ESP32-S3 and ESP32-P4. The source default is 16 KB, but
-build_mpos.sh applies a patch that sets the main task stack to 32 KB.
+build_mpos.sh applies a patch that sets the main task stack to 48 KB.
 The guard keeps a conservative 16 KB bound because scheduled passes can also
 run on Python worker threads with 16 KB stacks.
 

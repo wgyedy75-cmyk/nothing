@@ -103,12 +103,11 @@ Two firmware changes are needed, both in the OS build this was tested with:
   with `vTaskDelay(1)`; a core cannot call FreeRTOS, and re-entering
   MicroPython from a deep engine frame to sleep is not safe (it panics). ABI 9
   adds a `yield()` callback for the same thing;
-* `MICROPY_TASK_STACK_SIZE` is 32 KiB (from the 16 KiB source default). The
+* `MICROPY_TASK_STACK_SIZE` is 48 KiB (from the 16 KiB source default). The
   engine has its own stack now, so what the MicroPython task needs is its own
   frames: an LVGL pass runs on it (`lv.refr_now` from the frame loop) and at
-  16 KiB that pass leaves **32 bytes** free. The measured 24 KiB baseline left
-  8 KB; the 32 KiB setting adds another 8 KiB of margin. See
-  `PERFORMANCE.md`.
+  16 KiB that pass leaves **32 bytes** free. The 48 KiB setting adds headroom
+  for deeply nested launcher and LVGL paths. See `PERFORMANCE.md`.
 
 Measured on the MaTouch (ESP32-S3, 8 MB PSRAM): start-up (inflate the 2.6 MB
 GRP, DEF/CON parse, level load, first-frame tiles) is about 7 s; gameplay runs
