@@ -389,9 +389,18 @@ class AppManager:
 
     @classmethod
     def get_app_list(cls):
-        if not cls._app_list:
+        print("AppManager.get_app_list: entered")
+        print("AppManager.get_app_list: before checking cached list")
+        has_cached_apps = bool(cls._app_list)
+        print("AppManager.get_app_list: after checking cached list:", has_cached_apps)
+        if not has_cached_apps:
+            print("AppManager.get_app_list: before refresh_apps()")
             cls.refresh_apps()
-        return cls._app_list
+            print("AppManager.get_app_list: after refresh_apps()")
+        print("AppManager.get_app_list: before returning list")
+        apps = cls._app_list
+        print("AppManager.get_app_list: returning list with", len(apps), "apps")
+        return apps
 
     def __class_getitem__(cls, fullname):
         try:
@@ -497,45 +506,74 @@ class AppManager:
 
     @classmethod
     def refresh_apps(cls):
+        print("AppManager.refresh_apps: entered")
         logger.warning("AppManager.refresh_apps: begin")
 
+        print("AppManager.refresh_apps: before clear()")
         cls.clear()
+        print("AppManager.refresh_apps: after clear()")
         seen = set()
         apps_dir         = "apps"
         apps_dir_builtin = "builtin/" + apps_dir
-        for base in (apps_dir, apps_dir_builtin, "/" + apps_dir_builtin):
+        bases = (apps_dir, apps_dir_builtin, "/" + apps_dir_builtin)
+        for base_index, base in enumerate(bases):
+            print("AppManager.refresh_apps: scanning directory", base_index + 1, base)
             logger.warning("AppManager.refresh_apps: scanning %s", base)
             try:
+                print("AppManager.refresh_apps: before os.stat", base)
                 st = os.stat(base)
-                if not (st[0] & 0x4000):
+                print("AppManager.refresh_apps: after os.stat", base)
+                is_directory = bool(st[0] & 0x4000)
+                print("AppManager.refresh_apps: directory check", base, is_directory)
+                if not is_directory:
+                    print("AppManager.refresh_apps: skipping non-directory", base)
                     continue
 
-                for name in os.listdir(base):
+                print("AppManager.refresh_apps: before os.listdir", base)
+                names = os.listdir(base)
+                print("AppManager.refresh_apps: after os.listdir", base, len(names), "entries")
+                for name_index, name in enumerate(names):
+                    print(
+                        "AppManager.refresh_apps: entry %d/%d: %s/%s",
+                        name_index + 1, len(names), base, name,
+                    )
                     full_path = "{}/{}".format(base, name)
 
                     try:
+                        print("AppManager.refresh_apps: before os.stat", full_path)
                         st = os.stat(full_path)
-                        if not (st[0] & 0x4000):
+                        print("AppManager.refresh_apps: after os.stat", full_path)
+                        is_directory = bool(st[0] & 0x4000)
+                        print("AppManager.refresh_apps: directory check", full_path, is_directory)
+                        if not is_directory:
+                            print("AppManager.refresh_apps: skipping non-directory", full_path)
                             continue
                     except Exception as e:
+                        print("AppManager.refresh_apps: os.stat failed", full_path, e)
                         logger.error("stat of %s got exception: %s", full_path, e)
                         continue
 
                     fullname = name
 
                     if fullname in seen:
+                        print("AppManager.refresh_apps: skipping duplicate", fullname)
                         continue
                     seen.add(fullname)
 
                     try:
+                        print("AppManager.refresh_apps: before importing App for", full_path)
                         from ..app.app import App
+                        print("AppManager.refresh_apps: after importing App for", full_path)
+                        print("AppManager.refresh_apps: before App.from_manifest", full_path)
                         logger.warning("AppManager.refresh_apps: loading manifest and icon for %s", full_path)
                         app = App.from_manifest(full_path)
+                        print("AppManager.refresh_apps: after App.from_manifest", full_path, app.fullname)
                         logger.warning(
                             "AppManager.refresh_apps: loaded %s (icon=%s)",
                             app.fullname, bool(app.icon_data),
                         )
                     except Exception as e:
+                        print("AppManager.refresh_apps: app load failed", full_path, e)
                         logger.error("parsing %s failed: %s", full_path, e)
                         continue
 
@@ -543,15 +581,19 @@ class AppManager:
                         logger.warning("skipping %s: missing or invalid MANIFEST.JSON", full_path)
                         continue
 
+                    print("AppManager.refresh_apps: before app registration", app.fullname)
                     cls._app_list.append(app)
                     cls._by_fullname[fullname] = app
 
                     cls._register_app_handlers_and_services(app)
+                    print("AppManager.refresh_apps: after app registration", app.fullname)
 
             except Exception as e:
                 logger.error("handling %s got exception: %s", base, e)
 
+        print("AppManager.refresh_apps: before sorting", len(cls._app_list), "apps")
         cls._app_list.sort(key=lambda a: a.name.lower())
+        print("AppManager.refresh_apps: after sorting", len(cls._app_list), "apps")
         logger.warning("AppManager.refresh_apps: complete (%d apps)", len(cls._app_list))
 
     @staticmethod
