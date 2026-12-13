@@ -29,7 +29,7 @@ class ChooserActivity(Activity):
 
         title = lv.label(screen)
         title.set_text("Open with")
-        title.set_style_text_font(lv.font_montserrat_18, lv.PART.MAIN)
+        title.set_style_text_font(lv.font_montserrat_12, lv.PART.MAIN)
         title.set_style_pad_bottom(10, lv.PART.MAIN)
 
         for handler_info in handlers:

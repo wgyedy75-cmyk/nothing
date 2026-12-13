@@ -79,7 +79,7 @@ class NewChatActivity(Activity):
 
         title = lv.label(header)
         title.set_text("New chat")
-        title.set_style_text_font(lv.font_montserrat_18, lv.PART.MAIN)
+        title.set_style_text_font(lv.font_montserrat_12, lv.PART.MAIN)
 
         spacer = lv.obj(header)
         spacer.set_size(DisplayMetrics.pct_of_width(12), DisplayMetrics.pct_of_width(12))

@@ -187,7 +187,7 @@ def handle_back_swipe():
     # Renders as a hooked left-pointing arrow at the existing 18 pt
     # weight that matches the surrounding chrome.
     backlabel.set_text(lv.SYMBOL.NEW_LINE)
-    backlabel.set_style_text_font(lv.font_montserrat_18, lv.PART.MAIN)
+    backlabel.set_style_text_font(lv.font_montserrat_12, lv.PART.MAIN)
     backlabel.center()
     _apply_gesture_state(rect)
 
@@ -217,6 +217,6 @@ def handle_top_swipe():
     downbutton.add_state(lv.STATE.DISABLED)
     downlabel = lv.label(downbutton)
     downlabel.set_text(lv.SYMBOL.DOWN)
-    downlabel.set_style_text_font(lv.font_montserrat_18, lv.PART.MAIN)
+    downlabel.set_style_text_font(lv.font_montserrat_12, lv.PART.MAIN)
     downlabel.center()
     _apply_gesture_state(rect)

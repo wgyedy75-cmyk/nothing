@@ -27,7 +27,7 @@ class ProfileActivity(Activity):
 
         title = lv.label(screen)
         title.set_text("Edit Your Profile")
-        title.set_style_text_font(lv.font_montserrat_18, lv.PART.MAIN)
+        title.set_style_text_font(lv.font_montserrat_12, lv.PART.MAIN)
 
         name_lbl = lv.label(screen)
         name_lbl.set_text("Display Name")

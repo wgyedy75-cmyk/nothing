@@ -88,7 +88,7 @@ class ChatListActivity(Activity):
 
         title = lv.label(header)
         title.set_text("Nostr")
-        title.set_style_text_font(lv.font_montserrat_18, lv.PART.MAIN)
+        title.set_style_text_font(lv.font_montserrat_12, lv.PART.MAIN)
 
         self._status_label = lv.label(header)
         self._status_label.set_text(lv.SYMBOL.REFRESH)

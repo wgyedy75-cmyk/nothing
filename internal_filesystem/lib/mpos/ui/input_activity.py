@@ -206,7 +206,7 @@ class InputActivity(Activity):
             cambutton.set_size(lv.pct(100), lv.pct(30))
             cambuttonlabel = lv.label(cambutton)
             cambuttonlabel.set_text("Scan data from QR code")
-            cambuttonlabel.set_style_text_font(lv.font_montserrat_18, lv.PART.MAIN)
+            cambuttonlabel.set_style_text_font(lv.font_montserrat_12, lv.PART.MAIN)
             cambuttonlabel.align(lv.ALIGN.TOP_MID, 0, 0)
             cambuttonlabel2 = lv.label(cambutton)
             cambuttonlabel2.set_text("Tip: Create your own QR code,\nusing https://genqrcode.com or another tool.")
