@@ -409,10 +409,22 @@ class AppManager:
         logger.warning("AppManager.get_launcher: before get_app_list()")
         apps = cls.get_app_list()
         logger.warning("AppManager.get_launcher: after get_app_list() (%d apps)", len(apps))
-        for app in apps:
-            if app.is_valid_launcher():
+        logger.warning("AppManager.get_launcher: before scanning app list")
+        for app_index, app in enumerate(apps):
+            logger.warning(
+                "AppManager.get_launcher: checking app %d/%d: %s",
+                app_index + 1, len(apps), app.fullname,
+            )
+            logger.warning("AppManager.get_launcher: before is_valid_launcher() for %s", app.fullname)
+            is_launcher = app.is_valid_launcher()
+            logger.warning(
+                "AppManager.get_launcher: after is_valid_launcher() for %s: %s",
+                app.fullname, is_launcher,
+            )
+            if is_launcher:
                 logger.warning("AppManager.get_launcher: found %s", app.fullname)
                 return app
+        logger.warning("AppManager.get_launcher: scan complete, no launcher among %d apps", len(apps))
 
     @classmethod
     def clear(cls):
