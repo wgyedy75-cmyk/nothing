@@ -521,6 +521,12 @@ class AppManager:
         for base_index, base in enumerate(bases):
             print("AppManager.refresh_apps: scanning directory", base_index + 1, base)
             print("AppManager.refresh_apps: before directory logger.warning", base)
+            print("AppManager.refresh_apps: warning format string:", "AppManager.refresh_apps: scanning %s")
+            print("AppManager.refresh_apps: warning argument base:", base)
+            print("AppManager.refresh_apps: warning argument type:", type(base))
+            print("AppManager.refresh_apps: before logger.warning('test')")
+            logger.warning("test")
+            print("AppManager.refresh_apps: after logger.warning('test')")
             logger.warning("AppManager.refresh_apps: scanning %s", base)
             print("AppManager.refresh_apps: after directory logger.warning", base)
             try:
