@@ -475,13 +475,18 @@ def detect_board():
 if __debug__: logger.debug("MicroPythonOS %s running lib/mpos/main.py", BuildInfo.version.release)
 
 # Needed to load the logo and firmware files for boards from storage:
+logger.warning("before freezefs_mount_builtin import")
 try:
     import freezefs_mount_builtin  # noqa E401
 except Exception as e:
     # This will throw an exception if there is already a "/builtin" folder present
     logger.warning("could not import/run freezefs_mount_builtin: %s", e)
+else:
+    logger.warning("freezefs_mount_builtin mount completed")
 
+logger.warning("before lv.init")
 lv.init()
+logger.warning("after lv.init")
 
 # Create a focusgroup if none exists yet
 focusgroup = lv.group_get_default()
