@@ -667,7 +667,7 @@ if [ "$target" == "esp32" -o "$target" == "esp32s3" -o "$target" == "unphone" -o
 	# --ota: support Over-The-Air updates
 	# --partition size: both OTA partitions are 4MB
 	# --flash-size: total flash size is 16MB
-	# --debug: enable debugging from ESP-IDF but makes copying files to it very slow so that's not added
+	# --debug: enables ESP-IDF DEBUG-level logging (adds flash strings; does not change compiler optimization)
 	# --dual-core-threads: disabled GIL, run code on both CPUs
 	# --task-stack-size={stack size in bytes}
 	# CONFIG_* sets ESP-IDF options
@@ -714,7 +714,7 @@ if [ "$target" == "esp32" -o "$target" == "esp32s3" -o "$target" == "unphone" -o
 	#   worth ~23 KB of flash plus the neighbour-discovery tables in RAM
 	extra_configs="$extra_configs CONFIG_LWIP_IPV6=n"
 	esp32_make() {
-		MICROPY_CROSS_FLAGS="-O2" python3 make.py $ccache_arg $otasupport --optimize-size --partition-size=$partition_size --flash-size=$flash_size esp32 BOARD=$BOARD BOARD_VARIANT=$BOARD_VARIANT \
+		python3 make.py $ccache_arg $otasupport --optimize-size --partition-size=$partition_size --flash-size=$flash_size esp32 BOARD=$BOARD BOARD_VARIANT=$BOARD_VARIANT \
 			$debug_arg \
 			USER_C_MODULE="$codebasedir"/secp256k1-embedded-ecdh/micropython.cmake \
 			USER_C_MODULE="$codebasedir"/c_mpos/micropython.cmake \
