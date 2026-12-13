@@ -517,6 +517,10 @@ if lv.display_get_default() is None:
     # otherwise dereference a NULL display and panic the chip into a reboot
     # loop, with no REPL to debug from.
     raise RuntimeError("Board file mpos.board.%s registered no display, exit initialization!" % board)
+logger.warning("mpos.main: after lv.display_get_default() check")
+print("mpos.main: before AppManager logger warning probe after display init")
+logging.getLogger("mpos.content.app_manager").warning("AppManager logger probe after display init")
+print("mpos.main: after AppManager logger warning probe after display init")
 
 # Allow LVGL M:/path/to/file or M:relative/path/to/file to work for image set_src etc
 import mpos.fs_driver
@@ -526,11 +530,17 @@ mpos.fs_driver.fs_register(fs_drv, 'M')
 prefs = SharedPreferences("com.micropythonos.settings") # if not value is set, it will start the HowTo app
 
 AppearanceManager.init(prefs)
+logger.warning("mpos.main: after AppearanceManager.init(prefs)")
 init_rootscreen() # shows the boot logo
+logger.warning("mpos.main: after init_rootscreen()")
 mpos.ui.topmenu.create_notification_bar()
+logger.warning("mpos.main: after create_notification_bar()")
 mpos.ui.topmenu.create_drawer()
+logger.warning("mpos.main: after create_drawer()")
 mpos.ui.handle_back_swipe()
+logger.warning("mpos.main: after handle_back_swipe()")
 mpos.ui.handle_top_swipe()
+logger.warning("mpos.main: after handle_top_swipe()")
 
 # Clear top menu, notification bar, swipe back and swipe down buttons
 # Ideally, these would be stored in a different focusgroup that is used when the user opens the drawer
@@ -572,22 +582,30 @@ mpos.ui.change_task_handler()
 started_launcher = False
 import utime
 _t0 = utime.ticks_ms()
-launcher_app = AppManager.get_launcher()
+print("mpos.main: before resolving AppManager.get_launcher")
+get_launcher = AppManager.get_launcher
+print("mpos.main: resolved AppManager.get_launcher; before call")
+launcher_app = get_launcher()
+print("mpos.main: after AppManager.get_launcher()")
 logger.warning("refresh_apps took %d ms", utime.ticks_diff(utime.ticks_ms(), _t0))
 if launcher_app is None:
     logger.warning("No launcher app found")
 else:
+    logger.warning("mpos.main: before AppManager.start_app(%s)", launcher_app.fullname)
     started_launcher = AppManager.start_app(launcher_app.fullname)
+    logger.warning("mpos.main: after AppManager.start_app(%s)", launcher_app.fullname)
     # Then start auto_start_app_early if configured
     auto_start_app_early = prefs.get_string("auto_start_app_early", "com.micropythonos.howto")
     if auto_start_app_early and launcher_app.fullname != auto_start_app_early:
         result = AppManager.start_app(auto_start_app_early)
+        logger.warning("mpos.main: after AppManager.start_app(%s)", auto_start_app_early)
         if result is not True:
             logger.warning("could not run %s app", auto_start_app_early)
     else:
         auto_start_app = prefs.get_string("auto_start_app", None)
         if auto_start_app and launcher_app.fullname != auto_start_app and auto_start_app_early != auto_start_app:
             result = AppManager.start_app(auto_start_app)
+            logger.warning("mpos.main: after AppManager.start_app(%s)", auto_start_app)
             if result is not True:
                 logger.warning("could not run %s app", auto_start_app)
 

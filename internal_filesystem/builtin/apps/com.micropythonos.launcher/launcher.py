@@ -26,6 +26,7 @@ class Launcher(Activity):
 
     def onCreate(self):
         if __debug__: logger.debug("onCreate")
+        logger.warning("Launcher.onCreate: begin")
 
         try:
             self._k10 = DeviceInfo.get_hardware_id() == "unihiker_k10"
@@ -42,14 +43,20 @@ class Launcher(Activity):
         main_screen.set_style_pad_ver(AppearanceManager.NOTIFICATION_BAR_HEIGHT, lv.PART.MAIN)
         main_screen.set_flex_flow(lv.FLEX_FLOW.ROW_WRAP)
         self._screen = main_screen
+        logger.warning("Launcher.onCreate: before setContentView()")
         self.setContentView(main_screen)
+        logger.warning("Launcher.onCreate: after setContentView()")
 
     def onResume(self, screen):
+        logger.warning("Launcher.onResume: begin")
         # If we were showing a splash, force a full rebuild to clean up
         self._exit_splash_mode(screen)
 
         current_apps = []
-        for app in AppManager.get_app_list():
+        logger.warning("Launcher.onResume: before get_app_list()")
+        apps = AppManager.get_app_list()
+        logger.warning("Launcher.onResume: after get_app_list() (%d apps)", len(apps))
+        for app in apps:
             if "Launcher" in app.categories:
                 continue
             current_apps.append((app.name, app.installed_path))
@@ -73,7 +80,9 @@ class Launcher(Activity):
             if __debug__: logger.debug("rebuild needed of launcher")
 
         # UI needs (re)building – clear screen and create widgets
+        logger.warning("Launcher.onResume: before clearing screen")
         screen.clean()
+        logger.warning("Launcher.onResume: after clearing screen")
         self._app_cont_map = {}
 
         # Grid parameters
@@ -84,13 +93,15 @@ class Launcher(Activity):
         iconcont_width = int((DisplayMetrics.width()-width_margin) / icons_fit_width)
         iconcont_height = icon_size + label_height
 
-        for app in AppManager.get_app_list():
+        logger.warning("Launcher.onResume: before building icon grid")
+        for app in apps:
             if "Launcher" in app.categories or (app.fullname != "com.micropythonos.settings.wifi" and app.fullname.startswith("com.micropythonos.settings.")):
                 # Ignore launchers and MPOS settings (except wifi)
                 continue
 
             app_name = app.name
             app_dir_fullpath = app.installed_path
+            logger.warning("Launcher.onResume: building icon for %s", app.fullname)
 
             # ----- container ------------------------------------------------
             app_cont = lv.obj(screen)
@@ -104,12 +115,18 @@ class Launcher(Activity):
             # ----- icon ----------------------------------------------------
             image = lv.image(app_cont)
             if app.icon_data:
+                logger.warning(
+                    "Launcher.onResume: before setting icon for %s (%d bytes)",
+                    app.fullname, len(app.icon_data),
+                )
                 image.set_src(lv.image_dsc_t({
                     'data_size': len(app.icon_data),
                     'data': app.icon_data
                 }))
             else:
+                logger.warning("Launcher.onResume: before fallback icon for %s", app.fullname)
                 image.set_src(lv.SYMBOL.IMAGE)
+            logger.warning("Launcher.onResume: icon source set for %s", app.fullname)
             image.align(lv.ALIGN.TOP_MID, 0, 0)
             image.set_size(icon_size, icon_size)
 
@@ -130,6 +147,7 @@ class Launcher(Activity):
 
             self._app_cont_map[app.fullname] = app_cont
 
+        logger.warning("Launcher.onResume: after building icon grid")
         # Store the new representation for the next resume
         self._last_app_list = current_apps
         self._last_ui_built = True

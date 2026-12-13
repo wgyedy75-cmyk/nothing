@@ -80,14 +80,18 @@ class ActivityNavigator:
         activity = intent.activity_class
         if callable(activity):
             # Instantiate the class if necessary
+            logger.warning("ActivityNavigator: before constructing %s", getattr(activity, "__name__", activity))
             activity = activity()
+            logger.warning("ActivityNavigator: after constructing %s", type(activity).__name__)
         activity.intent = intent
         activity._result_callback = result_callback  # Pass callback to activity
         activity.appFullName = intent.app_fullname
         start_time = utime.ticks_ms()
         mpos.ui.save_and_clear_current_focusgroup()
         try:
+            logger.warning("ActivityNavigator: before %s.onCreate()", type(activity).__name__)
             activity.onCreate()
+            logger.warning("ActivityNavigator: after %s.onCreate()", type(activity).__name__)
         except Exception as e:
             logger.error("activity.onCreate caught exception:")
             sys.print_exception(e)
