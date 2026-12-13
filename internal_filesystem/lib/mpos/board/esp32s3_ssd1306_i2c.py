@@ -40,14 +40,25 @@ def _scan_i2c_once(i2c_bus):
         import mpos.board.esp32s3_ssd1306_i2c as b
         b._scan_i2c_once(b.i2c_bus)
     """
-    found = i2c_bus.scan()
+    logger.warning("esp32s3_ssd1306_i2c.py: before i2c.scan()")
+    try:
+        found = i2c_bus.scan()
+    except OSError as e:
+        logger.error("esp32s3_ssd1306_i2c.py: i2c.scan() failed: %s", e)
+        raise
+    logger.warning("esp32s3_ssd1306_i2c.py: after i2c.scan()")
     if __debug__: logger.debug("I2C scan tren bus %d: %s", DISPLAY_I2C_BUS, [hex(a) for a in found])
     return found
 
 
 def _detect_address(i2c_bus):
     """Use the address actually found on the board instead of assuming 0x3C."""
-    found = _scan_i2c_once(i2c_bus)
+    try:
+        found = _scan_i2c_once(i2c_bus)
+    except OSError:
+        logger.warning("esp32s3_ssd1306_i2c.py: I2C scan failed; falling back to addr=0x%02X",
+                       DISPLAY_ADDR)
+        return DISPLAY_ADDR
     if 0x3C in found:
         return 0x3C
     if 0x3D in found:
@@ -60,17 +71,25 @@ def _detect_address(i2c_bus):
 # ==============================
 if __debug__: logger.debug("esp32s3_ssd1306_i2c.py: init I2C + SSD1306")
 try:
+    logger.warning("esp32s3_ssd1306_i2c.py: before machine.I2C() init")
     i2c_bus = machine.I2C(DISPLAY_I2C_BUS, sda=Pin(DISPLAY_SDA), scl=Pin(DISPLAY_SCL),
                            freq=DISPLAY_I2C_FREQ, timeout=DISPLAY_I2C_TIMEOUT_US)
+    logger.warning("esp32s3_ssd1306_i2c.py: after machine.I2C() init")
 
     display_addr = _detect_address(i2c_bus)
 
+    logger.warning("esp32s3_ssd1306_i2c.py: before SSD1306_I2C() constructor (addr=0x%02X)",
+                   display_addr)
     display = ssd1306_i2c.SSD1306_I2C(i2c_bus, width=OLED_WIDTH, height=OLED_HEIGHT,
                                        addr=display_addr)
+    logger.warning("esp32s3_ssd1306_i2c.py: after SSD1306_I2C() constructor")
     disp = display.disp_drv  # == lv.display_get_default(), main.py se tu nhan dien qua day
 
     if __debug__: logger.debug("esp32s3_ssd1306_i2c.py: SSD1306 OK (%dx%d, addr=0x%02X)",
                                 OLED_WIDTH, OLED_HEIGHT, display_addr)
+except OSError as e:
+    logger.error("esp32s3_ssd1306_i2c.py: I2C/SSD1306 init failed: %s", e)
+    raise
 except Exception as e:
     logger.error("esp32s3_ssd1306_i2c.py: loi khoi tao man hinh SSD1306: %s", e)
     raise
