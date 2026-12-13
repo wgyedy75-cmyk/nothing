@@ -679,6 +679,10 @@ if [ "$target" == "esp32" -o "$target" == "esp32s3" -o "$target" == "unphone" -o
 	# CONFIG_SPIRAM_XIP_FROM_PSRAM: load entire firmware into RAM to reduce SD vs PSRAM contention (recommended at https://github.com/MicroPythonOS/MicroPythonOS/issues/17)
 	ccache_arg=""
 	[ "${MPOS_CCACHE:-0}" = "1" ] && ccache_arg="--ccache"
+	debug_arg=""
+	if [[ " $* " == *" --debug "* ]]; then
+		debug_arg="--debug"
+	fi
 	# USB host support (./build_mpos.sh esp32s3 --usb):
 	# frees the S3 OTG peripheral for the IDF usb_host stack by disabling
 	# MicroPython's TinyUSB device mode (USB-serial REPL goes away, console
@@ -711,6 +715,7 @@ if [ "$target" == "esp32" -o "$target" == "esp32s3" -o "$target" == "unphone" -o
 	extra_configs="$extra_configs CONFIG_LWIP_IPV6=n"
 	esp32_make() {
 		python3 make.py $ccache_arg $otasupport --optimize-size --partition-size=$partition_size --flash-size=$flash_size esp32 BOARD=$BOARD BOARD_VARIANT=$BOARD_VARIANT \
+			$debug_arg \
 			USER_C_MODULE="$codebasedir"/secp256k1-embedded-ecdh/micropython.cmake \
 			USER_C_MODULE="$codebasedir"/c_mpos/micropython.cmake \
 			$usb_usermod \

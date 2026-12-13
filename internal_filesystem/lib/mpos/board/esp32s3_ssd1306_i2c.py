@@ -27,6 +27,7 @@ DISPLAY_I2C_BUS  = const(0)
 DISPLAY_SCL      = const(9)
 DISPLAY_SDA      = const(10)
 DISPLAY_I2C_FREQ = const(400000)  # 400kHz fast-mode; neu man nhieu/mat ket noi, thu giam xuong 100000
+DISPLAY_I2C_TIMEOUT_US = const(20000)
 DISPLAY_ADDR     = const(0x3C)    # dia chi I2C pho bien nhat cho module SSD1306 0.96"; mot so module la 0x3D
 
 # Do phan giai man hinh
@@ -60,7 +61,7 @@ def _detect_address(i2c_bus):
 if __debug__: logger.debug("esp32s3_ssd1306_i2c.py: init I2C + SSD1306")
 try:
     i2c_bus = machine.I2C(DISPLAY_I2C_BUS, sda=Pin(DISPLAY_SDA), scl=Pin(DISPLAY_SCL),
-                           freq=DISPLAY_I2C_FREQ)
+                           freq=DISPLAY_I2C_FREQ, timeout=DISPLAY_I2C_TIMEOUT_US)
 
     display_addr = _detect_address(i2c_bus)
 

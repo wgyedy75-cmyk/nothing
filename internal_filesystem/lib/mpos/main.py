@@ -289,7 +289,7 @@ def fail_save_i2c(sda, scl):
 
     if __debug__: logger.debug("Try to I2C initialized on sda=%s scl=%s", sda, scl)
     try:
-        i2c0 = I2C(0, sda=Pin(sda), scl=Pin(scl))
+        i2c0 = I2C(0, sda=Pin(sda), scl=Pin(scl), timeout=20000)
     except Exception as e:
         if __debug__: logger.debug("fail_save_i2c failed: %s", e)
         return None
