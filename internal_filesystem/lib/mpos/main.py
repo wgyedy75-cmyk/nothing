@@ -518,6 +518,9 @@ if lv.display_get_default() is None:
     # loop, with no REPL to debug from.
     raise RuntimeError("Board file mpos.board.%s registered no display, exit initialization!" % board)
 logger.warning("mpos.main: after lv.display_get_default() check")
+print("mpos.main: before AppManager logger warning probe after display init")
+logging.getLogger("mpos.content.app_manager").warning("AppManager logger probe after display init")
+print("mpos.main: after AppManager logger warning probe after display init")
 
 # Allow LVGL M:/path/to/file or M:relative/path/to/file to work for image set_src etc
 import mpos.fs_driver
