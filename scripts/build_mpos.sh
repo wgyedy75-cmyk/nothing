@@ -714,7 +714,7 @@ if [ "$target" == "esp32" -o "$target" == "esp32s3" -o "$target" == "unphone" -o
 	#   worth ~23 KB of flash plus the neighbour-discovery tables in RAM
 	extra_configs="$extra_configs CONFIG_LWIP_IPV6=n"
 	esp32_make() {
-		python3 make.py $ccache_arg $otasupport --optimize-size --partition-size=$partition_size --flash-size=$flash_size esp32 BOARD=$BOARD BOARD_VARIANT=$BOARD_VARIANT \
+		MPY_CROSS_FLAGS="-O2" python3 make.py $ccache_arg $otasupport --optimize-size --partition-size=$partition_size --flash-size=$flash_size esp32 BOARD=$BOARD BOARD_VARIANT=$BOARD_VARIANT \
 			$debug_arg \
 			USER_C_MODULE="$codebasedir"/secp256k1-embedded-ecdh/micropython.cmake \
 			USER_C_MODULE="$codebasedir"/c_mpos/micropython.cmake \

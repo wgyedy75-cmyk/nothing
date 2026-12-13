@@ -19,7 +19,6 @@ jobs:
     timeout-minutes: 120
     env:
       MPOS_CCACHE: 1
-      MPY_CROSS_FLAGS: -O2
       CCACHE_DIR: ${{ github.workspace }}/.ccache
       CCACHE_BASEDIR: ${{ github.workspace }}
       CCACHE_COMPILERCHECK: content
