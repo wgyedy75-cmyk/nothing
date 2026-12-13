@@ -1,3 +1,4 @@
+import gc
 import os
 
 '''
@@ -409,8 +410,10 @@ class AppManager:
         print("AppManager.get_launcher: entered")
         print("AppManager.get_launcher: after entry print")
         print("AppManager.get_launcher: before first logger.warning")
-        logger.warning("AppManager.get_launcher: before get_app_list()")
-        print("AppManager.get_launcher: after first logger.warning")
+        print("AppManager.get_launcher: free heap before logger probe:", gc.mem_free())
+        print("AppManager.get_launcher: before get_app_list() print probe")
+        print("AppManager.get_launcher: before get_app_list()")
+        print("AppManager.get_launcher: after get_app_list() print probe")
         print("AppManager.get_launcher: before resolving cls.get_app_list")
         get_app_list = cls.get_app_list
         print("AppManager.get_launcher: after resolving cls.get_app_list")
