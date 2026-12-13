@@ -507,7 +507,9 @@ class AppManager:
     @classmethod
     def refresh_apps(cls):
         print("AppManager.refresh_apps: entered")
+        print("AppManager.refresh_apps: before begin logger.warning")
         logger.warning("AppManager.refresh_apps: begin")
+        print("AppManager.refresh_apps: after begin logger.warning")
 
         print("AppManager.refresh_apps: before clear()")
         cls.clear()
@@ -518,7 +520,9 @@ class AppManager:
         bases = (apps_dir, apps_dir_builtin, "/" + apps_dir_builtin)
         for base_index, base in enumerate(bases):
             print("AppManager.refresh_apps: scanning directory", base_index + 1, base)
+            print("AppManager.refresh_apps: before directory logger.warning", base)
             logger.warning("AppManager.refresh_apps: scanning %s", base)
+            print("AppManager.refresh_apps: after directory logger.warning", base)
             try:
                 print("AppManager.refresh_apps: before os.stat", base)
                 st = os.stat(base)
@@ -532,11 +536,11 @@ class AppManager:
                 print("AppManager.refresh_apps: before os.listdir", base)
                 names = os.listdir(base)
                 print("AppManager.refresh_apps: after os.listdir", base, len(names), "entries")
+                print("AppManager.refresh_apps: directory entries for", base, names)
                 for name_index, name in enumerate(names):
-                    print(
-                        "AppManager.refresh_apps: entry %d/%d: %s/%s",
+                    print("AppManager.refresh_apps: processing entry %d/%d: %s/%s" % (
                         name_index + 1, len(names), base, name,
-                    )
+                    ))
                     full_path = "{}/{}".format(base, name)
 
                     try:
