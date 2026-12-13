@@ -55,11 +55,59 @@ def _detect_address(i2c_bus):
     return DISPLAY_ADDR
 
 
+def _bus_idle_check(sda_pin, scl_pin):
+    """Doc GPIO thuan (khong qua I2C peripheral) de kiem tra bus co o trang thai
+    idle hop le truoc khi dam goi machine.I2C(...).
+
+    Ly do can buoc nay: mot khi machine.I2C(...)/i2c_bus.scan() chay toi driver C
+    cua ESP-IDF va bus bi ket (SDA hoac SCL bi keo co dinh ve LOW do day dut, thieu
+    GND chung, module loi, hoac chan GPIO dang bi dung cho muc dich khac), driver do
+    se cho ACK/clock-stretch VO HAN o tang thap hon ca MicroPython scheduler — khong
+    Exception nao, khong Ctrl-C nao, khong timer callback nao chen vao duoc de ngat.
+    Doc GPIO.IN thuan tuy khong bao gio treo (chi la doc dien ap tuc thoi), nen day
+    la cach duy nhat phat hien truoc nguy co treo ma khong tu minh treo theo.
+
+    Tra ve (ok: bool, chi_tiet: str).
+    """
+    try:
+        sda = Pin(sda_pin, Pin.IN, Pin.PULL_UP)
+        scl = Pin(scl_pin, Pin.IN, Pin.PULL_UP)
+        time.sleep_ms(5)
+        samples_sda = [sda.value() for _ in range(5)]
+        samples_scl = [scl.value() for _ in range(5)]
+    except Exception as e:
+        return False, "loi khi doc GPIO thuan tren sda=%s/scl=%s: %s" % (sda_pin, scl_pin, e)
+    finally:
+        try:
+            Pin(sda_pin, Pin.IN, pull=None)
+            Pin(scl_pin, Pin.IN, pull=None)
+        except Exception:
+            pass
+
+    if any(v == 0 for v in samples_sda):
+        return False, ("SDA (GPIO%d) dang bi keo LOW co dinh — bus khong idle. "
+                        "Kha nang: thieu GND chung giua board va module OLED, day SDA "
+                        "dut/cham chap, module OLED loi, hoac GPIO%d dang duoc dung cho "
+                        "muc dich khac tren board nay." % (sda_pin, sda_pin))
+    if any(v == 0 for v in samples_scl):
+        return False, ("SCL (GPIO%d) dang bi keo LOW co dinh — bus khong idle. "
+                        "Kha nang tuong tu SDA o tren, ap dung cho chan SCL." % scl_pin)
+    return True, "bus idle hop le (SDA=%s, SCL=%s deu HIGH)" % (samples_sda, samples_scl)
+
+
 # ==============================
 # Buoc 1: Khoi tao I2C bus va man hinh SSD1306
 # ==============================
 if __debug__: logger.debug("esp32s3_ssd1306_i2c.py: init I2C + SSD1306")
 try:
+    bus_ok, bus_detail = _bus_idle_check(DISPLAY_SDA, DISPLAY_SCL)
+    if not bus_ok:
+        raise RuntimeError(
+            "Bo qua machine.I2C() de tranh treo may: %s "
+            "(kiem tra day/module OLED truoc khi thu lai)" % bus_detail
+        )
+    if __debug__: logger.debug("esp32s3_ssd1306_i2c.py: %s", bus_detail)
+
     i2c_bus = machine.I2C(DISPLAY_I2C_BUS, sda=Pin(DISPLAY_SDA), scl=Pin(DISPLAY_SCL),
                            freq=DISPLAY_I2C_FREQ, timeout=DISPLAY_I2C_TIMEOUT_US)
 
