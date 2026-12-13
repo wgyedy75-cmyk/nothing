@@ -406,9 +406,12 @@ class AppManager:
 
     @classmethod
     def get_launcher(cls):
-        for app in cls.get_app_list():
+        logger.warning("AppManager.get_launcher: before get_app_list()")
+        apps = cls.get_app_list()
+        logger.warning("AppManager.get_launcher: after get_app_list() (%d apps)", len(apps))
+        for app in apps:
             if app.is_valid_launcher():
-                if __debug__: logger.debug("Found launcher %s", app.fullname)
+                logger.warning("AppManager.get_launcher: found %s", app.fullname)
                 return app
 
     @classmethod
@@ -467,13 +470,14 @@ class AppManager:
 
     @classmethod
     def refresh_apps(cls):
-        if __debug__: logger.debug("Finding apps...")
+        logger.warning("AppManager.refresh_apps: begin")
 
         cls.clear()
         seen = set()
         apps_dir         = "apps"
         apps_dir_builtin = "builtin/" + apps_dir
         for base in (apps_dir, apps_dir_builtin, "/" + apps_dir_builtin):
+            logger.warning("AppManager.refresh_apps: scanning %s", base)
             try:
                 st = os.stat(base)
                 if not (st[0] & 0x4000):
@@ -498,7 +502,12 @@ class AppManager:
 
                     try:
                         from ..app.app import App
+                        logger.warning("AppManager.refresh_apps: loading manifest and icon for %s", full_path)
                         app = App.from_manifest(full_path)
+                        logger.warning(
+                            "AppManager.refresh_apps: loaded %s (icon=%s)",
+                            app.fullname, bool(app.icon_data),
+                        )
                     except Exception as e:
                         logger.error("parsing %s failed: %s", full_path, e)
                         continue
@@ -516,6 +525,7 @@ class AppManager:
                 logger.error("handling %s got exception: %s", base, e)
 
         cls._app_list.sort(key=lambda a: a.name.lower())
+        logger.warning("AppManager.refresh_apps: complete (%d apps)", len(cls._app_list))
 
     @staticmethod
     async def download_and_install_package(download_url, fullname, download_url_size=None,
@@ -814,7 +824,9 @@ class AppManager:
                     launch_intent.app_fullname = app_fullname
 
                 start_time = utime.ticks_ms()
+                logger.warning("AppManager.execute_script: before ActivityNavigator._launch_activity(%s)", classname)
                 ActivityNavigator._launch_activity(launch_intent, result_callback=result_callback)
+                logger.warning("AppManager.execute_script: after ActivityNavigator._launch_activity(%s)", classname)
                 end_time = utime.ticks_diff(utime.ticks_ms(), start_time)
                 if __debug__: logger.debug("_launch_activity took %sms (%s)", end_time, source_name)
                 return True
@@ -854,7 +866,9 @@ class AppManager:
                     try:
                         AppManager._del_module_tree(module_name)
                         start_time = utime.ticks_ms()
+                        logger.warning("AppManager.execute_script: before importing %s", module_name)
                         module = __import__(module_name, None, None, [classname])
+                        logger.warning("AppManager.execute_script: after importing %s", module_name)
                         import_time = utime.ticks_diff(utime.ticks_ms(), start_time)
                         executed_name = getattr(module, "__file__", script_source)
                         if __debug__: logger.debug("importing module %s took %sms", module_name, import_time)
@@ -879,7 +893,9 @@ class AppManager:
                         if had_previous_module:
                             del sys.modules[module_name]
                         start_time = utime.ticks_ms()
+                        logger.warning("AppManager.execute_script: before importing %s from %s", module_name, script_source)
                         module = __import__(module_name)
+                        logger.warning("AppManager.execute_script: after importing %s", module_name)
                         import_time = utime.ticks_diff(utime.ticks_ms(), start_time)
                         executed_name = getattr(module, "__file__", script_source)
                         if __debug__: logger.debug("importing module %s took %sms", module_name, import_time)
@@ -930,7 +946,9 @@ class AppManager:
         """
         import utime
         start_time = utime.ticks_ms()
+        logger.warning("AppManager.start_app: begin %s", fullname)
         app = AppManager.get(fullname)
+        logger.warning("AppManager.start_app: after AppManager.get(%s)", fullname)
         if not app:
             logger.warning("start_app can't find app %s", fullname)
             return False
@@ -964,6 +982,7 @@ class AppManager:
                     "start_app: %s %s is already in front",
                     fullname, classname)
                 return True
+        logger.warning("AppManager.start_app: before execute_script(%s)", entrypoint_path)
         result = AppManager.execute_script(
             entrypoint_path,
             classname,
@@ -972,12 +991,17 @@ class AppManager:
             intent=intent,
             result_callback=result_callback,
         )
+        logger.warning("AppManager.start_app: after execute_script(%s)", fullname)
         # Launchers have the bar, other apps don't have it
         import mpos.ui
         if app.is_valid_launcher():
+            logger.warning("AppManager.start_app: before topmenu.open_bar()")
             mpos.ui.topmenu.open_bar()
+            logger.warning("AppManager.start_app: after topmenu.open_bar()")
         else:
+            logger.warning("AppManager.start_app: before topmenu.close_bar()")
             mpos.ui.topmenu.close_bar()
+            logger.warning("AppManager.start_app: after topmenu.close_bar()")
         end_time = utime.ticks_diff(utime.ticks_ms(), start_time)
         if __debug__: logger.debug("start_app() took %sms", end_time)
         return result

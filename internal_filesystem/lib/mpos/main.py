@@ -579,12 +579,14 @@ mpos.ui.change_task_handler()
 started_launcher = False
 import utime
 _t0 = utime.ticks_ms()
+logger.warning("mpos.main: before AppManager.get_launcher()")
 launcher_app = AppManager.get_launcher()
 logger.warning("mpos.main: after AppManager.get_launcher()")
 logger.warning("refresh_apps took %d ms", utime.ticks_diff(utime.ticks_ms(), _t0))
 if launcher_app is None:
     logger.warning("No launcher app found")
 else:
+    logger.warning("mpos.main: before AppManager.start_app(%s)", launcher_app.fullname)
     started_launcher = AppManager.start_app(launcher_app.fullname)
     logger.warning("mpos.main: after AppManager.start_app(%s)", launcher_app.fullname)
     # Then start auto_start_app_early if configured
