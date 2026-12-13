@@ -591,12 +591,14 @@ else:
     auto_start_app_early = prefs.get_string("auto_start_app_early", "com.micropythonos.howto")
     if auto_start_app_early and launcher_app.fullname != auto_start_app_early:
         result = AppManager.start_app(auto_start_app_early)
+        logger.warning("mpos.main: after AppManager.start_app(%s)", auto_start_app_early)
         if result is not True:
             logger.warning("could not run %s app", auto_start_app_early)
     else:
         auto_start_app = prefs.get_string("auto_start_app", None)
         if auto_start_app and launcher_app.fullname != auto_start_app and auto_start_app_early != auto_start_app:
             result = AppManager.start_app(auto_start_app)
+            logger.warning("mpos.main: after AppManager.start_app(%s)", auto_start_app)
             if result is not True:
                 logger.warning("could not run %s app", auto_start_app)
 
