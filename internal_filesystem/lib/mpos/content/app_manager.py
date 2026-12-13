@@ -406,6 +406,7 @@ class AppManager:
 
     @classmethod
     def get_launcher(cls):
+        print("AppManager.get_launcher: entered")
         logger.warning("AppManager.get_launcher: before get_app_list()")
         apps = cls.get_app_list()
         logger.warning("AppManager.get_launcher: after get_app_list() (%d apps)", len(apps))
