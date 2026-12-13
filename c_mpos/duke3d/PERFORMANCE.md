@@ -82,7 +82,7 @@ place for the on-task mode.
 | MicroPython task stack | free at the launcher | free with Duke running |
 |---|---|---|
 | 16 KiB | 2.4 KB | **32 bytes** (an LVGL pass in the frame loop) |
-| 24 KiB | 10.6 KB | **8.2 KB** (the build that ships) |
+| 24 KiB | 10.6 KB | **8.2 KB** (measured baseline before the 32 KiB increase) |
 
 With the engine on the MicroPython task the peak was the engine's start-up:
 24 KiB left **340 bytes**, and 32 KiB hit FreeRTOS' overflow check during the
@@ -117,7 +117,9 @@ with `MALLOC_CAP_SPIRAM` and the stack comes from PSRAM on such a board
 for a hot stack, but the engine's arena is already PSRAM and a playable game
 beats one that cannot start.
 
-So: 24 KiB for the OS, 48 KiB for a Duke-class engine, from internal RAM when
+The measured OS baseline used 24 KiB; the current build sets the main task to
+32 KiB for additional margin. A Duke-class engine uses a separate 48 KiB task,
+from internal RAM when
 the board has a block that size and from PSRAM when it does not.
 
 ## Launch cycle and the tile cache

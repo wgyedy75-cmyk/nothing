@@ -58,10 +58,10 @@ When it triggers
 ----------------
 Only when sys.platform == "esp32". MicroPython's esp32 port reports that on
 every chip it supports, so the guard is active in all MicroPythonOS ESP32
-builds: ESP32, ESP32-S3 and ESP32-P4. All of them use MicroPython's default
-16 KB mp_task stack (MICROPY_TASK_STACK_SIZE): build_mpos.sh does not change
-it, and the code that would apply the builder's --task-stack-size option is
-commented out in lvgl_micropython's builder/esp32.py.
+builds: ESP32, ESP32-S3 and ESP32-P4. The source default is 16 KB, but
+build_mpos.sh applies a patch that sets the main task stack to 32 KB.
+The guard keeps a conservative 16 KB bound because scheduled passes can also
+run on Python worker threads with 16 KB stacks.
 
 Even on ESP32 it skips a pass only when micropython.stack_use() is above
 16,384 - 9,216 = 7,168 bytes. The numbers in this docstring were measured on

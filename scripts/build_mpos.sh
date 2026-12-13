@@ -362,8 +362,8 @@ apply_patch "$codebasedir"/lvgl_micropython/lib/micropython "$codebasedir"/patch
 # 48 KiB there (Duke); with the engine on a task of its own what is left on this
 # stack is an LVGL pass, which needs 24 KiB (16 KiB leaves 32 bytes). See
 # c_mpos/duke3d/PERFORMANCE.md for the measurements.
-echo "Applying 24 KiB MicroPython task stack patch..."
-apply_patch "$codebasedir"/lvgl_micropython/lib/micropython "$codebasedir"/patches/micropython_task_stack_24k.patch
+echo "Applying 32 KiB MicroPython task stack patch..."
+apply_patch "$codebasedir"/lvgl_micropython/lib/micropython "$codebasedir"/patches/micropython_task_stack_32k.patch
 
 # A native module's BSS/rodata has to be addressable with 32 bits for engines
 # that keep pointers in 32-bit words (Duke3D's Build renderer). On x86_64 the
