@@ -475,24 +475,24 @@ def detect_board():
 if __debug__: logger.debug("MicroPythonOS %s running lib/mpos/main.py", BuildInfo.version.release)
 
 # Needed to load the logo and firmware files for boards from storage:
-logger.warning("before freezefs_mount_builtin import")
+print("DEBUG: before freezefs import")
 try:
     import freezefs_mount_builtin  # noqa E401
 except Exception as e:
     # This will throw an exception if there is already a "/builtin" folder present
     logger.warning("could not import/run freezefs_mount_builtin: %s", e)
-else:
-    logger.warning("freezefs_mount_builtin mount completed")
+print("DEBUG: after freezefs import, before lv.init()")
 
-logger.warning("before lv.init")
 lv.init()
-logger.warning("after lv.init")
+print("DEBUG: after lv.init()")
 
 # Create a focusgroup if none exists yet
 focusgroup = lv.group_get_default()
+print("DEBUG: after group_get_default")
 if not focusgroup:
     focusgroup = lv.group_create()
     focusgroup.set_default()
+print("DEBUG: after focusgroup setup, before hardware_id check")
 
 if DeviceInfo.hardware_id != "missing-hardware-info":
     logger.warning("DeviceInfo.hardware_id already set to '%s', skipping board detection", DeviceInfo.hardware_id)
@@ -502,7 +502,9 @@ if DeviceInfo.hardware_id != "missing-hardware-info":
     except ImportError:
         logger.warning("No board file 'mpos.board.%s' found, continuing without it", board)
 else:
+    print("DEBUG: calling detect_board()")
     board = detect_board()
+    print(f"DEBUG: detect_board() returned {board}")
     if board:
         if __debug__: logger.warning("Detected %s system, importing mpos.board.%s", board, board)
         DeviceInfo.set_hardware_id(board)

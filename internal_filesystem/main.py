@@ -71,6 +71,11 @@ print(f"RAM: {gc.mem_free()} free, {gc.mem_alloc()} allocated, {gc.mem_alloc() +
 
 print("Passing execution over to mpos.main")
 try:
+    # Bo qua detect_board() (chuoi probe I2C/SPI qua nhieu cap chan co the treo may
+    # neu board that co linh kien khac tren cac chan do). Ep thang vao board profile
+    # SCL=9, SDA=10 (mpos.board.esp32s3_ssd1306_i2c).
+    from mpos import DeviceInfo
+    DeviceInfo.set_hardware_id("esp32s3_ssd1306_i2c")
     import mpos.main  # noqa: F401
 except Exception as e:
     print("Error importing mpos.main, sleeping 5 seconds before printing the exception...")
