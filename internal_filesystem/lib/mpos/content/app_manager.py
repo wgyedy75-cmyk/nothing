@@ -508,8 +508,8 @@ class AppManager:
     def refresh_apps(cls):
         print("AppManager.refresh_apps: entered")
         print("AppManager.refresh_apps: before begin logger.warning")
-        logger.warning("AppManager.refresh_apps: begin")
-        print("AppManager.refresh_apps: after begin logger.warning")
+        print("AppManager.refresh_apps: begin")
+        print("AppManager.refresh_apps: after begin print")
 
         print("AppManager.refresh_apps: before clear()")
         cls.clear()
