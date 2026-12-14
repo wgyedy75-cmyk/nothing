@@ -132,10 +132,29 @@ class Logger:
         self.level = level
 
     def isEnabledFor(self, level):
-        return level >= self.getEffectiveLevel()
+        probe = self.name == "mpos.content.app_manager" and level == WARNING
+        if probe:
+            print("LOG_PROBE isEnabledFor entered")
+        effective_level = self.getEffectiveLevel()
+        if probe:
+            print("LOG_PROBE effective level returned", effective_level)
+        enabled = level >= effective_level
+        if probe:
+            print("LOG_PROBE isEnabledFor returned", enabled)
+        return enabled
 
     def getEffectiveLevel(self):
-        return self.level or getLogger().level or _DEFAULT_LEVEL
+        probe = self.name == "mpos.content.app_manager"
+        if probe:
+            print("LOG_PROBE getEffectiveLevel entered", self.level)
+        if self.level:
+            return self.level
+        if probe:
+            print("LOG_PROBE before root getLogger")
+        root_logger = getLogger()
+        if probe:
+            print("LOG_PROBE root getLogger returned", root_logger.level)
+        return root_logger.level or _DEFAULT_LEVEL
 
     def log(self, level, msg, *args):
         probe = level == WARNING and msg == "test"

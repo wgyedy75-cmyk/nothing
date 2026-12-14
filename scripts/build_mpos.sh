@@ -713,6 +713,7 @@ if [ "$target" == "esp32" -o "$target" == "esp32s3" -o "$target" == "unphone" -o
 	#   everything the OS and its apps talk to is reachable over IPv4, and it is
 	#   worth ~23 KB of flash plus the neighbour-discovery tables in RAM
 	extra_configs="$extra_configs CONFIG_LWIP_IPV6=n"
+	extra_configs="$extra_configs CONFIG_ESP_TASK_WDT_EN=y CONFIG_ESP_TASK_WDT_INIT=y CONFIG_ESP_TASK_WDT_PANIC=y CONFIG_ESP_TASK_WDT_TIMEOUT_S=10 CONFIG_ESP_TASK_WDT_CHECK_IDLE_TASK_CPU0=n CONFIG_ESP_TASK_WDT_CHECK_IDLE_TASK_CPU1=y"
 	esp32_make() {
 		python3 make.py $ccache_arg $otasupport --optimize-size --partition-size=$partition_size --flash-size=$flash_size esp32 BOARD=$BOARD BOARD_VARIANT=$BOARD_VARIANT \
 			$debug_arg \
