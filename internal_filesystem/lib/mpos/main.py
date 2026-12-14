@@ -22,6 +22,15 @@ from mpos import AppearanceManager, AppManager, BuildInfo, DeviceInfo, DisplayMe
 
 logger = logging.getLogger(__name__)
 
+def _boot_stack_probe(stage):
+    try:
+        stack_used = micropython.stack_use()
+    except AttributeError:
+        print("BOOT_STACK", stage, "unavailable")
+    else:
+        print("BOOT_STACK", stage, stack_used)
+
+
 if __debug__:
     # Weird, this is always set, even when doing a normal "production" build?
     logger.warning("__debug__ is set so code compiled with opt_level 0")
@@ -487,13 +496,20 @@ else:
 logger.warning("before lv.init")
 lv.init()
 logger.warning("after lv.init")
+_boot_stack_probe("after lv.init")
 
 # Create a focusgroup if none exists yet
+print("BOOT_STAGE before lv.group_get_default")
 focusgroup = lv.group_get_default()
+_boot_stack_probe("after lv.group_get_default")
 if not focusgroup:
+    print("BOOT_STAGE before lv.group_create")
     focusgroup = lv.group_create()
+    _boot_stack_probe("after lv.group_create")
     focusgroup.set_default()
+    _boot_stack_probe("after focusgroup.set_default")
 
+_boot_stack_probe("before board detection/import")
 if DeviceInfo.hardware_id != "missing-hardware-info":
     logger.warning("DeviceInfo.hardware_id already set to '%s', skipping board detection", DeviceInfo.hardware_id)
     board = DeviceInfo.hardware_id
@@ -510,6 +526,7 @@ else:
     else:
         # It makes no sense to continue, because we have no display etc...
         raise RuntimeError("No board detected, exit initialization!")
+    _boot_stack_probe("after board detection/import")
 
 if lv.display_get_default() is None:
     # A board file that registers no LVGL display (e.g. a board whose display
@@ -572,7 +589,9 @@ mpos.ui.change_task_handler()
 started_launcher = False
 import utime
 _t0 = utime.ticks_ms()
+_boot_stack_probe("before AppManager.get_launcher")
 launcher_app = AppManager.get_launcher()
+_boot_stack_probe("after AppManager.get_launcher")
 logger.warning("refresh_apps took %d ms", utime.ticks_diff(utime.ticks_ms(), _t0))
 if launcher_app is None:
     logger.warning("No launcher app found")

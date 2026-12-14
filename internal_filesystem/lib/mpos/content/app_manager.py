@@ -1,4 +1,5 @@
 import os
+import micropython
 
 '''
 Initialized at boot.
@@ -24,6 +25,15 @@ Question: does it make sense to cache the database?
 
 import logging
 logger = logging.getLogger(__name__)
+
+def _stack_probe(stage):
+    try:
+        stack_used = micropython.stack_use()
+    except AttributeError:
+        print("APP_STACK", stage, "unavailable")
+    else:
+        print("APP_STACK", stage, stack_used)
+
 
 class HandlerInfo:
     """Lightweight descriptor returned by resolve_activity().
@@ -467,6 +477,10 @@ class AppManager:
 
     @classmethod
     def refresh_apps(cls):
+        _stack_probe("refresh_apps begin")
+        _stack_probe("before logger.warning(test)")
+        logger.warning("test")
+        _stack_probe("after logger.warning(test)")
         if __debug__: logger.debug("Finding apps...")
 
         cls.clear()
@@ -474,6 +488,8 @@ class AppManager:
         apps_dir         = "apps"
         apps_dir_builtin = "builtin/" + apps_dir
         for base in (apps_dir, apps_dir_builtin, "/" + apps_dir_builtin):
+            _stack_probe("before directory scan")
+            print("APP_SCAN directory", base)
             try:
                 st = os.stat(base)
                 if not (st[0] & 0x4000):
@@ -504,7 +520,9 @@ class AppManager:
                         continue
 
                     if app.fullname == "Unknown":
+                        _stack_probe("before logger.warning")
                         logger.warning("skipping %s: missing or invalid MANIFEST.JSON", full_path)
+                        _stack_probe("after logger.warning")
                         continue
 
                     cls._app_list.append(app)
@@ -516,6 +534,7 @@ class AppManager:
                 logger.error("handling %s got exception: %s", base, e)
 
         cls._app_list.sort(key=lambda a: a.name.lower())
+        _stack_probe("refresh_apps complete")
 
     @staticmethod
     async def download_and_install_package(download_url, fullname, download_url_size=None,
