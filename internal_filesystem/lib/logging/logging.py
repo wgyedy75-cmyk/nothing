@@ -68,7 +68,15 @@ class StreamHandler(Handler):
 
     def emit(self, record):
         if record.levelno >= self.level:
-            self.stream.write(self.format(record) + self.terminator)
+            probe = record.levelno == WARNING and record.message == "test"
+            if probe:
+                print("LOG_PROBE stream eligible")
+            message = self.format(record)
+            if probe:
+                print("LOG_PROBE formatted", len(message))
+            self.stream.write(message + self.terminator)
+            if probe:
+                print("LOG_PROBE stream write returned")
 
 
 class FileHandler(StreamHandler):
@@ -94,15 +102,23 @@ class Formatter:
         return time.ticks_ms() # if there's no time format, then just return raw ms since uptime
 
     def format(self, record):
+        probe = record.levelno == WARNING and record.message == "test"
+        if probe:
+            print("LOG_PROBE formatter entered")
         if self.usesTime():
             record.asctime = self.formatTime(self.datefmt, record)
-        return self.fmt % {
+        if probe:
+            print("LOG_PROBE time formatted")
+        message = self.fmt % {
             "name": record.name,
             "message": record.message,
             "msecs": record.msecs,
             "asctime": record.asctime,
             "levelname": record.levelname,
         }
+        if probe:
+            print("LOG_PROBE formatter returned")
+        return message
 
 
 class Logger:
@@ -122,17 +138,33 @@ class Logger:
         return self.level or getLogger().level or _DEFAULT_LEVEL
 
     def log(self, level, msg, *args):
-        if self.isEnabledFor(level):
+        probe = level == WARNING and msg == "test"
+        if probe:
+            print("LOG_PROBE log entered", self.name)
+        enabled = self.isEnabledFor(level)
+        if probe:
+            print("LOG_PROBE level checked", enabled)
+        if enabled:
             if args:
                 if isinstance(args[0], dict):
                     args = args[0]
                 msg = msg % args
+            if probe:
+                print("LOG_PROBE message ready")
             self.record.set(self.name, level, msg)
+            if probe:
+                print("LOG_PROBE record set")
             handlers = self.handlers
             if not handlers:
                 handlers = getLogger().handlers
+            if probe:
+                print("LOG_PROBE handlers", len(handlers))
             for h in handlers:
+                if probe:
+                    print("LOG_PROBE handler dispatch", type(h))
                 h.emit(self.record)
+                if probe:
+                    print("LOG_PROBE handler returned")
 
     def debug(self, msg, *args):
         self.log(DEBUG, msg, *args)
