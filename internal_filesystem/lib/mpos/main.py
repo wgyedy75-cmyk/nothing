@@ -583,7 +583,6 @@ def change_task_handler(period_ms=2):
     render_guard.install(mpos.ui.task_handler, task_handler.TASK_HANDLER_STARTED)
 
 mpos.ui.change_task_handler = change_task_handler # make it accessible
-mpos.ui.change_task_handler()
 
 # Start launcher first so it's always at bottom of stack
 started_launcher = False
@@ -593,6 +592,7 @@ _boot_stack_probe("before AppManager.get_launcher")
 launcher_app = AppManager.get_launcher()
 _boot_stack_probe("after AppManager.get_launcher")
 logger.warning("refresh_apps took %d ms", utime.ticks_diff(utime.ticks_ms(), _t0))
+mpos.ui.change_task_handler()
 if launcher_app is None:
     logger.warning("No launcher app found")
 else:
